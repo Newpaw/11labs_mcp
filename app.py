@@ -66,6 +66,13 @@ class Database:
             directory = os.path.dirname(os.path.abspath(self.path))
             if directory and not os.path.exists(directory):
                 os.makedirs(directory, exist_ok=True)
+            if os.path.isdir(self.path):
+                raise RuntimeError(
+                    "Database path points to a directory. "
+                    "If you are using Docker with a file bind mount, create the "
+                    "file on the host first (e.g., `touch calls.db`) or mount the "
+                    "directory and set CALLS_DB_PATH to a file inside it."
+                )
         conn = sqlite3.connect(self.path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")

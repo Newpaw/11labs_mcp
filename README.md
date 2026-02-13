@@ -55,6 +55,10 @@ Persist the SQLite DB on the host:
 ```bash
 docker run --rm -it -v "$PWD/calls.db:/app/calls.db" callops-mcp
 ```
+Note: ensure the host file exists first (Docker creates a directory if it doesn't):
+```bash
+touch calls.db
+```
 
 ### Database Location
 By default the SQLite DB is `calls.db` in this project directory. Override with:
