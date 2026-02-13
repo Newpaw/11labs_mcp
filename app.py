@@ -62,6 +62,10 @@ class Database:
 
     @contextmanager
     def connect(self) -> sqlite3.Connection:
+        if self.path not in {":memory:", ""}:
+            directory = os.path.dirname(os.path.abspath(self.path))
+            if directory and not os.path.exists(directory):
+                os.makedirs(directory, exist_ok=True)
         conn = sqlite3.connect(self.path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
