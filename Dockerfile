@@ -1,19 +1,22 @@
-FROM python:3.13-slim
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY app.py ./app.py
+# Install uv
+RUN pip install --no-cache-dir uv
 
-RUN pip install --no-cache-dir "fastmcp>=2.14.5,<4"
+# Copy project metadata
+COPY pyproject.toml uv.lock ./
 
-ENV CALLS_DB_PATH=/app/calls.db \
-    MCP_TRANSPORT=stdio \
-    MCP_HOST=0.0.0.0 \
-    MCP_PORT=8000
+# Install dependencies (creates .venv)
+RUN uv sync --frozen --no-dev
+
+# Ensure venv is used
+ENV PATH="/app/.venv/bin:$PATH"
+
+# Copy application code
+COPY call_logger_server.py .
 
 EXPOSE 8000
 
-CMD ["python", "app.py"]
+CMD ["python", "call_logger_server.py"]

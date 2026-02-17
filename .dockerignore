@@ -9,6 +9,5 @@ __pycache__/
 .venv
 .git
 .gitignore
-uv.lock
 dist/
 build/
