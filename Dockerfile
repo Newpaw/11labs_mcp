@@ -15,7 +15,7 @@ RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Copy application code
-COPY call_logger_server.py .
+COPY call_logger_server.py index.html ./
 
 EXPOSE 8000
 

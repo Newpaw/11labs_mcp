@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Call Ledger</title>
+    <style>
+      :root {
+        --bg: #f4f6f3;
+        --panel: #ffffff;
+        --panel-soft: #f9fbf7;
+        --text: #142016;
+        --muted: #4a5c4d;
+        --brand: #0f6d5d;
+        --brand-soft: #e2f2ee;
+        --line: #d8e1d7;
+        --shadow: 0 10px 30px rgba(17, 39, 32, 0.12);
+        --low-bg: #e6f6eb;
+        --low-text: #1f7b3e;
+        --medium-bg: #fff3da;
+        --medium-text: #946200;
+        --high-bg: #ffe2df;
+        --high-text: #a12a1f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 20% 0%, #e6f3ef 0%, transparent 40%),
+          radial-gradient(circle at 90% 10%, #e8f1f9 0%, transparent 35%),
+          var(--bg);
+      }
+
+      .skip-link {
+        position: absolute;
+        left: 0.5rem;
+        top: -10rem;
+        background: #111;
+        color: #fff;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        z-index: 10;
+      }
+
+      .skip-link:focus {
+        top: 0.5rem;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .page {
+        width: min(1200px, 94vw);
+        margin: 2rem auto 3rem;
+      }
+
+      .hero {
+        border: 1px solid var(--line);
+        border-radius: 1.2rem;
+        background: linear-gradient(140deg, #f7fcfa 0%, #edf4f0 100%);
+        padding: 1.3rem 1.4rem;
+        box-shadow: var(--shadow);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.5rem, 2vw, 2rem);
+        letter-spacing: 0.01em;
+      }
+
+      .subline {
+        margin-top: 0.45rem;
+        color: var(--muted);
+      }
+
+      .summary {
+        display: grid;
+        gap: 0.9rem;
+        grid-template-columns: repeat(4, minmax(140px, 1fr));
+        margin-top: 1rem;
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 0.9rem;
+        background: var(--panel);
+        padding: 0.85rem 0.9rem;
+      }
+
+      .stat-title {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .stat-value {
+        margin-top: 0.25rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+
+      .card {
+        margin-top: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 1.2rem;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        border-bottom: 1px solid var(--line);
+        padding: 0.95rem 1.1rem;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .updated {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .search {
+        width: min(320px, 100%);
+      }
+
+      .search input {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: var(--panel-soft);
+        color: var(--text);
+        border-radius: 0.75rem;
+        padding: 0.6rem 0.75rem;
+      }
+
+      .search input:focus-visible {
+        outline: 3px solid var(--brand-soft);
+        border-color: var(--brand);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 880px;
+      }
+
+      caption {
+        text-align: left;
+        padding: 0.75rem 1.1rem;
+        color: var(--muted);
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 0.72rem 0.95rem;
+        border-top: 1px solid var(--line);
+      }
+
+      th {
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--muted);
+        background: #f7faf7;
+      }
+
+      tr:hover td {
+        background: #f8fbf9;
+      }
+
+      .reason {
+        max-width: 420px;
+      }
+
+      .tag {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 0.18rem 0.55rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .tag-low {
+        background: var(--low-bg);
+        color: var(--low-text);
+      }
+
+      .tag-medium {
+        background: var(--medium-bg);
+        color: var(--medium-text);
+      }
+
+      .tag-high {
+        background: var(--high-bg);
+        color: var(--high-text);
+      }
+
+      .msg {
+        margin: 1rem 1.1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: var(--panel-soft);
+        padding: 0.85rem 0.95rem;
+      }
+
+      .msg.error {
+        border-color: #f2c8c4;
+        background: #fff4f3;
+      }
+
+      @media (max-width: 900px) {
+        .summary {
+          grid-template-columns: repeat(2, minmax(140px, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#calls">Skip to call table</a>
+    <main class="page">
+      <section class="hero" aria-labelledby="page-title">
+        <h1 id="page-title">Call Ledger</h1>
+        <p class="subline">Live view of logged calls, caller details, and risk level.</p>
+        <div class="summary" aria-label="Risk level summary">
+          <article class="stat">
+            <div class="stat-title">Total</div>
+            <div class="stat-value" id="total-calls">-</div>
+          </article>
+          <article class="stat">
+            <div class="stat-title">Low Risk</div>
+            <div class="stat-value" id="low-calls">-</div>
+          </article>
+          <article class="stat">
+            <div class="stat-title">Medium Risk</div>
+            <div class="stat-value" id="medium-calls">-</div>
+          </article>
+          <article class="stat">
+            <div class="stat-title">High Risk</div>
+            <div class="stat-value" id="high-calls">-</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="calls" aria-labelledby="calls-title">
+        <header class="card-header">
+          <div class="header-left">
+            <h2 id="calls-title">Recent Calls</h2>
+            <p class="updated" id="updated-time">Updating...</p>
+          </div>
+          <label class="search" for="search-text">
+            <span class="sr-only">Search calls</span>
+            <input
+              id="search-text"
+              type="search"
+              placeholder="Search by name, number, reason..."
+              autocomplete="off"
+            />
+          </label>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Most recent calls first.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Caller Name</th>
+                <th scope="col">Caller Number</th>
+                <th scope="col">Callee Number</th>
+                <th scope="col">Risk Level</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Created At</th>
+              </tr>
+            </thead>
+            <tbody id="call-rows"></tbody>
+          </table>
+        </div>
+        <div id="status-msg" class="msg" role="status" aria-live="polite">Loading calls...</div>
+      </section>
+    </main>
+
+    <script>
+      const state = { calls: [] };
+      const rowsEl = document.getElementById("call-rows");
+      const msgEl = document.getElementById("status-msg");
+      const searchInput = document.getElementById("search-text");
+      const updatedEl = document.getElementById("updated-time");
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function riskClass(level) {
+        const normalized = String(level || "").toLowerCase();
+        if (normalized === "high") return "tag-high";
+        if (normalized === "medium") return "tag-medium";
+        return "tag-low";
+      }
+
+      function formatDate(isoText) {
+        const date = new Date(isoText);
+        if (Number.isNaN(date.getTime())) return isoText;
+        return date.toLocaleString();
+      }
+
+      function updateSummary(calls) {
+        const low = calls.filter((c) => c.risk_level === "low").length;
+        const medium = calls.filter((c) => c.risk_level === "medium").length;
+        const high = calls.filter((c) => c.risk_level === "high").length;
+        document.getElementById("total-calls").textContent = String(calls.length);
+        document.getElementById("low-calls").textContent = String(low);
+        document.getElementById("medium-calls").textContent = String(medium);
+        document.getElementById("high-calls").textContent = String(high);
+      }
+
+      function renderRows() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filtered = state.calls.filter((call) => {
+          if (!query) return true;
+          return [
+            call.id,
+            call.caller_name,
+            call.caller_number,
+            call.callee_number,
+            call.reason,
+            call.risk_level,
+            call.created_at,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(query);
+        });
+
+        if (!filtered.length) {
+          rowsEl.innerHTML = "";
+          msgEl.className = "msg";
+          msgEl.textContent = query
+            ? "No calls matched your search."
+            : "No calls found in the database.";
+          return;
+        }
+
+        rowsEl.innerHTML = filtered
+          .map(
+            (call) => `
+              <tr>
+                <td>${escapeHtml(call.id)}</td>
+                <td>${escapeHtml(call.caller_name)}</td>
+                <td>${escapeHtml(call.caller_number)}</td>
+                <td>${escapeHtml(call.callee_number)}</td>
+                <td><span class="tag ${riskClass(call.risk_level)}">${escapeHtml(call.risk_level)}</span></td>
+                <td class="reason">${escapeHtml(call.reason)}</td>
+                <td>${escapeHtml(formatDate(call.created_at))}</td>
+              </tr>
+            `
+          )
+          .join("");
+
+        msgEl.textContent = `${filtered.length} call(s) shown`;
+        msgEl.className = "msg";
+      }
+
+      async function loadCalls() {
+        try {
+          const response = await fetch("/api/calls?limit=500", {
+            headers: { Accept: "application/json" },
+          });
+          if (!response.ok) throw new Error(`Request failed (${response.status})`);
+          const data = await response.json();
+          state.calls = Array.isArray(data.calls) ? data.calls : [];
+          updateSummary(state.calls);
+          renderRows();
+          updatedEl.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+        } catch (error) {
+          rowsEl.innerHTML = "";
+          updateSummary([]);
+          msgEl.className = "msg error";
+          msgEl.textContent = "Could not load calls from /api/calls.";
+          updatedEl.textContent = "Last updated: failed";
+          console.error(error);
+        }
+      }
+
+      searchInput.addEventListener("input", renderRows);
+      loadCalls();
+      setInterval(loadCalls, 30000);
+    </script>
+  </body>
+</html>

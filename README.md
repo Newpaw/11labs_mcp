@@ -1,72 +1,68 @@
-## CallOps FastMCP Server
+# Call Logger MCP Server
 
-Minimal FastMCP server for call intake workflows with SQLite persistence. The server exposes tools to start a call, persist structured steps, and close the call with a deterministic summary.
+FastMCP server with:
+- MCP endpoint on `/mcp`
+- Web dashboard on `/`
+- JSON calls API on `/api/calls`
+- SQLite persistence in `data/calls.db`
 
-### What It Does
-- **FSM flow**: `INIT → IDENTITY → GOAL → PARAMETERS → PRIORITY → SUMMARY → CLOSED`
-- **Audit trail**: every step stored in `call_events`
-- **SQLite storage**: `contacts`, `calls`, `call_events`, `tasks`
-- **Guardrails**: blocks sensitive data until identity is verified and interrupts on fraud indicators
+## Prerequisites
+- Python 3.13+
+- `uv` installed (`pip install uv`)
 
-### Run With MCP Inspector (Recommended)
-The FastMCP CLI provides a development mode that launches the MCP Inspector UI.
-
+## Run Locally
+1. Install dependencies:
 ```bash
-fastmcp dev app.py
+uv sync --frozen --no-dev
 ```
 
-In the MCP Inspector UI:
-- Select **STDIO** as the transport
-- Connect to the running server
-
-### Run Without Inspector
+2. Start the server:
 ```bash
-python app.py
+uv run python call_logger_server.py
 ```
 
-Or via FastMCP CLI:
+3. Open:
+- Dashboard: `http://localhost:8000/`
+- Calls API: `http://localhost:8000/api/calls`
+- MCP (Streamable HTTP): `http://localhost:8000/mcp`
+
+## Run With Docker
+1. Build image:
 ```bash
-fastmcp run app.py:mcp
+docker build -t call-logger-mcp .
 ```
 
-### Optional HTTP Mode
-If you want an HTTP server for remote access:
+2. Run container:
 ```bash
-fastmcp run app.py:mcp --transport http --port 8000
+docker run --rm -p 8000:8000 call-logger-mcp
 ```
 
-### Docker
-Build the image:
-```bash
-docker build -t callops-mcp .
-```
+3. Open:
+- `http://localhost:8000/`
 
-Run with STDIO (default):
-```bash
-docker run --rm -it callops-mcp
-```
+## MCP Tool
+`log_call(caller_name, caller_number, callee_number, risk_level, reason)`
 
-Run with HTTP transport:
-```bash
-docker run --rm -p 8000:8000 -e MCP_TRANSPORT=http callops-mcp
-```
+- `risk_level` allowed values: `low`, `medium`, `high`
 
-Persist the SQLite DB on the host:
-```bash
-docker run --rm -it -v "$PWD/calls.db:/app/calls.db" callops-mcp
-```
-Note: ensure the host file exists first (Docker creates a directory if it doesn't):
-```bash
-touch calls.db
-```
+## API
+`GET /api/calls?limit=200`
 
-### Database Location
-By default the SQLite DB is `calls.db` in this project directory. Override with:
-```bash
-export CALLS_DB_PATH=/path/to/calls.db
+- `limit` is optional, min `1`, max `1000`
+- Response shape:
+```json
+{
+  "count": 1,
+  "calls": [
+    {
+      "id": 1,
+      "caller_name": "John Doe",
+      "caller_number": "+421900000000",
+      "callee_number": "+421911111111",
+      "risk_level": "low",
+      "reason": "Payment issue",
+      "created_at": "2026-02-17T11:00:00.000000"
+    }
+  ]
+}
 ```
-
-### Tools (High-Level)
-- `start_call(contact, incoming_number)` → create contact + call
-- `record_step(call_id, step)` → persist FSM step (`identity_check`, `goal_capture`, `parameters_capture`, `priority_classification`)
-- `close_call(call_id, tasks)` → close and write final summary
